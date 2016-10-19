@@ -111,6 +111,8 @@ Let's start with a very simple core schema: pages have URLs and titles.
     :db.install/_attribute :db.part/db}]}
 ```
 
+### Adding an attribute
+
 Adding an attribute is easy: the version number doesn't need to change.
 
 ```
@@ -125,6 +127,8 @@ Adding an attribute is easy: the version number doesn't need to change.
     :db/doc                "A visit to the page."
     :db.install/_attribute :db.part/db}]}
 ```
+
+### Making a safe alteration
 
 But we erroneously marked `:page/visit` as cardinality-one: you can only ever visit a page once!
 
@@ -143,6 +147,8 @@ That's an easy automated fix: it's not possible for existing cardinality-one dat
     :db.install/_attribute :db.part/db}]}
 ```
 
+### Making a potentially unsafe alteration
+
 Then we recognize that we made another mistake. Visits should be unique: two pages can't share a single visit. We're confident in our application code, though, so we can again just change the schema without writing any code.
 
 ```
@@ -159,6 +165,8 @@ Then we recognize that we made another mistake. Visits should be unique: two pag
     :db.install/_attribute :db.part/db}]}
 ```
 
+### Preparing for an unsafe alteration (TODO)
+
 If we wanted to be thorough, we would supply a query like this to run when transitioning to schema version 3:
 
 ```
@@ -174,4 +182,37 @@ If we wanted to be thorough, we would supply a query like this to run when trans
 
 This simply finds surplus datoms so they can be retracted prior to applying the schema change.
 
-In the general case, code needs to run against the open datom store in order to perform the schema change — for example, one might want to preserve old data using new vocabulary before altering the old schema — so a simple approach like the above isn't always enough.
+In the general case, code needs to run against the open datom store in order to perform the schema change — for example, one might want to preserve old data using new vocabulary before altering the old schema — so a simple approach isn't always enough.
+
+The schema handling code performs a sequence of operations:
+
+- Run 'pre' code for the caller in total. Example: clean-up data across schema fragments, using the schema that's currently active in the store.
+- Run 'pre' code for each fragment. Example: clean up simple duplicates prior to altering an attribute, which is more efficient than rename-copy-retract.
+- Rename idents for each fragment. Example: moving an attribute that contains duplicates we can't yet fix.
+- Rename idents for the caller in total. Example: moving an attribute between two schema fragments that this application owns.
+- Automatically upgrade each schema fragment. The new schema will reflect existing renames or moves.
+- Run 'post' code for each fragment. Example: recovering data from a replaced attribute, or specifying default values.
+- Run 'post' code for the caller in total.
+
+Most migrations will be very simple — some per-fragment pre- or post-upgrade code, if that — but this sequence exists if more complicated changes are required. Note that each fragment has pre/post/rename stages, as does the application itself. This should allow for simpler code sharing, avoiding the need for schema fragments to accommodate application logic.
+
+### Per-fragment options
+
+```
+{:schema/name "org.mozilla.core.page"
+ :schema/version 3
+ :schema/rename {
+   ;; No need for an upgrade from 1: the attribute was unique!
+   ;; If we're upgrading from 2, move the old data out of the way first. 
+   2: {:page/visit :page/oldvisit}
+ }
+ :schema/attributes [
+   …
+   {:db/id (d/id-literal :db.part/user)
+    :db/ident              :page/visit
+    :db/valueType          :db.type/ref
+    :db/unique             :db.unique/value              ; Now safe because of the rename.
+    :db/cardinality        :db.cardinality/many
+    :db/doc                "A visit to the page."
+    :db.install/_attribute :db.part/db}]}
+```
