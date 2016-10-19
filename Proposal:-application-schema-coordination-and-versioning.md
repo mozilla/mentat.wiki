@@ -59,6 +59,15 @@ Consider two add-ons that both wish to use vocabulary like `:page/url`. There is
 In this case, both add-ons take responsibility for transacting schema fragments. They also need to coordinate their upgrades and downgrades: they can't simply unilaterally decide to downgrade, because a loop can result. This strongly implies an in-store way of tracking and examining versions.
 
 
+## Statement of goals
+
+- Schema additions — new attributes and new schema fragments — should be trivial.
+- Simple schema changes — *e.g.*, weakening constraints — should be easy.
+- Complex schema changes — *e.g.*, tightening constraints or introducing reification — should be possible, and involve less risk than equivalent SQL changes.
+- Conflicts should be detectable.
+- Applications should be able to share copies/snapshots of schema fragments and migration code.
+
+
 ## A modest proposal
 
 We expose a simple default vocabulary for schema fragment management: `:schema/name` and `:schema/version`. Names should ideally be reverse domain notation. Versions should increment whenever a schema alteration is required. Notably, no version change is necessary when new attributes are added.
@@ -248,11 +257,15 @@ Renames can be specified in the schema fragment itself:
 ```
 {:schema/name "org.mozilla.core.page"
  :schema/version 3
+
+ ;; Track upgrade steps.
+ :schema/earliest 1       ; Upgrades will fail if the existing fragment is older than this.
  :schema/rename {
    ;; No need for an upgrade from 1: the attribute was unique!
    ;; If we're upgrading from 2, move the old data out of the way first. 
    2: {:page/visit :page/oldvisit}
  }
+
  :schema/attributes [
    …
    {:db/id (d/id-literal :db.part/user)
