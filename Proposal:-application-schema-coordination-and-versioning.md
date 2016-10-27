@@ -27,7 +27,7 @@ The first step is to decide *when* to evolve the schema.
 
 One practical approach to doing so is to track some kind of version identifier outside of the datom store. This is straightforward, but prone to error when the datom store and external version identifier don't change together (*e.g.*, when a database file is restored from backup).
 
-Another approach is to track the version identifier inside the datom store itself. This is more foolproof, but requires vocabulary for versioning.
+Another approach is to track the version identifier inside the datom store itself. This is more foolproof, but requires vocabulary for versioning. This is the approach taken by applications that use Conformity: schema fragments and migrations are named and included with the application, and the set of transacted fragments and migrations ("norms") is maintained in the store itself.
 
 An application might also directly inspect the schema to come up with a migration plan, but this is likely to be error prone and inefficient.
 
@@ -49,7 +49,7 @@ This is the case when multiple applications have well-managed vocabularies. Only
 
 This is equivalent to having multiple applications with disjoint vocabularies, with the notable exception that the 'owner' might alter the schema in such a way that the reader's assumptions are rendered incorrect.
 
-In this situation, the above schema version approach can be used: the 'owner' performs upgrades, and the 'reader' enters an error state if it sees a schema fragment version that it doesn't understand.
+In this situation, the above schema version approach can be used: the 'owner' performs upgrades, and the 'reader' enters an error state if it sees a schema fragment version that it doesn't understand. The difficulty lies in detecting the altered schema.
 
 
 ## Multiple applications with co-owned vocabularies
