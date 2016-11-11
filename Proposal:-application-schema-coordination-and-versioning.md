@@ -2,6 +2,7 @@
 
 This document briefly describes categories of applications and how they might coordinate vocabulary. It closes with a simple proposal for how to support such coordination.
 
+An implementation of these ideas is at https://github.com/mozilla/datomish/pull/107.
 
 ## Definitions
 
