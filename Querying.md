@@ -1,4 +1,3 @@
-# Querying
 ## The highest of high-level overviews
 Query evaluation follows this conceptual sequence:
 
