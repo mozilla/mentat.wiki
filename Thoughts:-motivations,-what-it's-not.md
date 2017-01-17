@@ -17,8 +17,8 @@ In short: if you start with SQLite and try to solve schema sharing, easy FTS, ad
 ## What it's not
 
 - Not SQL. Queries and data are expressed via data structures. 
+- Not NoSQL, [as commonly understood](https://en.wikipedia.org/wiki/NoSQL). Mentat doesn't expose SQL, so technically "NoSQL" is correct, but Mentat *is* relational (though not tabular), with rich queries, rich types, and immediate consistency. Most NoSQL stores are understood to sacrifice relational data models and weaken consistency guarantees in order to address scale and distributed storage.
 - Not an ORM. Data and results are data-shaped, not object-shaped. 
 - Not just a graph store. Queries aren't expressed through paths, though paths can be part of them. 
 - Not a document store. 
-- Not NoSQL. Rich queries, rich types. 
 - Not schemaless. Schemas are an important part of thinking about a domain and characterizing storage and querying.
