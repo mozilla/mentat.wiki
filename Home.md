@@ -1,1 +1,1 @@
-Welcome to the datomish wiki!
+Welcome to the Mentat Wiki!
