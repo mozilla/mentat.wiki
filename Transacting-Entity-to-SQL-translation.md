@@ -1,1 +1,0 @@
-This will describe the translation of entities to SQL.
