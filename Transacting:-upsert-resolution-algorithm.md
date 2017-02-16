@@ -1,4 +1,4 @@
-❌ **Note**: This page need bringing up to date . See [issue 313](https://github.com/mozilla/mentat/issues/313) for details.
+❌ **Note**: This page needs bringing up to date . See [issue 313](https://github.com/mozilla/mentat/issues/313) for details.
 
 ----
 
